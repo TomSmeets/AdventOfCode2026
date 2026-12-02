@@ -1,4 +1,5 @@
 #pragma once
+#include "error.h"
 #include "type.h"
 #include <assert.h>
 #include <fcntl.h>
@@ -8,15 +9,19 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-static char *read_file(char *input) {
+static char *fs_readfile(char *input) {
     struct stat sb;
     stat(input, &sb);
-    size_t cap = sb.st_size + 1;
-    char *ptr = malloc(cap);
+
+    size_t size = sb.st_size;
+    char *ptr = malloc(size + 1);
+
     int fd = open(input, O_RDONLY);
-    size_t size = read(fd, ptr, cap - 1);
-    if (size >= cap) return 0;
-    if (size < 0) return 0;
+    check(fd >= 0);
+
+    size_t read_size = read(fd, ptr, size);
+    check(read_size == size);
+
     ptr[size] = 0;
     return ptr;
 }
