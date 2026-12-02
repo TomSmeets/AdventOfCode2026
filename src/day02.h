@@ -72,6 +72,7 @@ static u64 travel2(const char *prog){
 }
 
 static void day02() {
+    printf("==== Day 2 ====\n");
     assert(travel("roygbv") == 11);
     assert(travel("vbgyor") == 30);
     assert(travel("vvvvvv") == 35);
@@ -81,8 +82,10 @@ static void day02() {
     assert(travel2("groovyyoyo") == 55);
     assert(travel2("roygbvroygbvroygbv") == 103);
 
-    char *data = read_file("day02_input.txt");
+    char *data = read_file("input/day02.txt");
     if(!data) exit(1);
+    printf("Part1: \n");
     assert(travel(data) == 3798);
+    printf("Part2: \n");
     assert(travel2(data) == 6313);
 }

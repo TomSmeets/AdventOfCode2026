@@ -1,0 +1,5 @@
+[{
+  "directory":"/tom/prog/aoc26",
+  "command":"clang -std=c23 -Wall -Werror -O0 -g src/main.c -o main -Wno-unused-function -Wno-unused-but-set-variable -Wno-unused-variable",
+  "file":"main.c"
+}]

@@ -1,3 +1,3 @@
 #!/bin/bash
 set -euo pipefail
-clang -O0 main.c -o main.elf && ./main.elf "$@"
+clang -std=c23 -Wall -Werror -O0 -g src/main.c -o main -Wno-unused-function -Wno-unused-but-set-variable -Wno-unused-variable && ./main "%@"

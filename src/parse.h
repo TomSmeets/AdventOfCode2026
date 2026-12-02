@@ -6,6 +6,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <fcntl.h>
+#include "type.h"
 
 static char *read_file(char *input) {
     struct stat sb;

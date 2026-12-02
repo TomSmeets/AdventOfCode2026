@@ -6,7 +6,8 @@
 #define MAX_NUMS 1000
 
 static void day01() {
-    char *data = read_file("day01_input.txt");
+    printf("==== Day 1 ====\n");
+    char *data = read_file("input/day01.txt");
     if(!data) exit(1);
 
     u32 counts[MAX_NUMS] = {};
