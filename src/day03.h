@@ -1,6 +1,6 @@
 #pragma once
-#include "type.h"
 #include "parse.h"
+#include "type.h"
 #include <unistd.h>
 
 #define MAX_X 200
@@ -14,7 +14,7 @@ typedef struct {
 } Map;
 
 static int count_map_sx(const char *map) {
-    for(u32 i = 0;;i++) {
+    for (u32 i = 0;; i++) {
         char c = map[i];
         if (c == '\n' || c == 0) return i;
     }
@@ -37,11 +37,10 @@ static Map map_new(char *data) {
     return map;
 }
 
-
 static bool map_is_tree(Map *map, int x, int y) {
-    if(x < 0 || y < 0) return false;
-    if(x >= map->sx || y >= map->sy) return false;
-    return map->data[y*map->pitch + x] == '#';
+    if (x < 0 || y < 0) return false;
+    if (x >= map->sx || y >= map->sy) return false;
+    return map->data[y * map->pitch + x] == '#';
 }
 
 static u32 map_count_squares(Map *map) {
@@ -73,26 +72,26 @@ static u32 map_count_squares2(Map *map) {
     for (int y0 = 0; y0 < map->sy; ++y0) {
         for (int x0 = 0; x0 < map->sx; ++x0) {
             if (!map_is_tree(map, x0, y0)) continue;
-                for (int dy = 0; y0 + dy < map->sy; ++dy) {
-                    for (int dx = 1; x0 + dx < map->sx; ++dx) {
-                        int x1 = x0 + dx;
-                        int y1 = y0 + dy;
+            for (int dy = 0; y0 + dy < map->sy; ++dy) {
+                for (int dx = 1; x0 + dx < map->sx; ++dx) {
+                    int x1 = x0 + dx;
+                    int y1 = y0 + dy;
 
-                        int x2 = x1 - dy;
-                        int y2 = y1 + dx;
+                    int x2 = x1 - dy;
+                    int y2 = y1 + dx;
 
-                        int x3 = x2 - dx;
-                        int y3 = y2 - dy;
+                    int x3 = x2 - dx;
+                    int y3 = y2 - dy;
 
-                        if (!map_is_tree(map, x1, y1)) continue;
-                        if (!map_is_tree(map, x2, y2)) continue;
-                        if (!map_is_tree(map, x3, y3)) continue;
-                        // printf("Square %dx%d+%dx%d\n", x0, y0, dx, dy);
-                        count++;
-                    }
+                    if (!map_is_tree(map, x1, y1)) continue;
+                    if (!map_is_tree(map, x2, y2)) continue;
+                    if (!map_is_tree(map, x3, y3)) continue;
+                    // printf("Square %dx%d+%dx%d\n", x0, y0, dx, dy);
+                    count++;
                 }
             }
         }
+    }
     return count;
 }
 
@@ -117,68 +116,84 @@ static int day3_count2(char *map_data) {
 }
 
 static void day03(void) {
-    assert(day3_count(
-        "#...#\n"
-        ".....\n"
-        ".....\n"
-        ".....\n"
-        "#...#\n"
-    ) == 1);
+    assert(
+        day3_count(
+            "#...#\n"
+            ".....\n"
+            ".....\n"
+            ".....\n"
+            "#...#\n"
+        ) == 1
+    );
 
-    assert(day3_count(
-        ".#..#\n"
-        ".....\n"
-        ".....\n"
-        ".#..#\n"
-        ".....\n"
-    ) == 1);
+    assert(
+        day3_count(
+            ".#..#\n"
+            ".....\n"
+            ".....\n"
+            ".#..#\n"
+            ".....\n"
+        ) == 1
+    );
 
-    assert(day3_count(
-        "#..#\n"
-        ".##.\n"
-        ".##.\n"
-        "#..#\n"
-    ) == 2);
+    assert(
+        day3_count(
+            "#..#\n"
+            ".##.\n"
+            ".##.\n"
+            "#..#\n"
+        ) == 2
+    );
 
-    assert(day3_count2(
-        "#...#\n"
-        ".....\n"
-        ".....\n"
-        ".....\n"
-        "#...#\n"
-    ) == 1);
-    assert(day3_count2(
-        ".#...\n"
-        "....#\n"
-        ".....\n"
-        "#....\n"
-        "...#.\n"
-    ) == 1);
-    assert(day3_count2(
-        "#..#..#\n"
-        ".......\n"
-        ".......\n"
-        "#..#..#\n"
-        ".......\n"
-        ".......\n"
-        "#..#..#\n"
-    ) == 6);
-    assert(day3_count2(
-        "#.###\n"
-        ".##.#\n"
-        "##.##\n"
-        ".#.#.\n"
-        ".##.#\n"
-    ) == 5);
-    assert(day3_count2(
-        "#######\n"
-        "#######\n"
-        "#######\n"
-        "#######\n"
-        "#######\n"
-        "#######\n"
-        "#######\n"
-    ) == 196);
+    assert(
+        day3_count2(
+            "#...#\n"
+            ".....\n"
+            ".....\n"
+            ".....\n"
+            "#...#\n"
+        ) == 1
+    );
+    assert(
+        day3_count2(
+            ".#...\n"
+            "....#\n"
+            ".....\n"
+            "#....\n"
+            "...#.\n"
+        ) == 1
+    );
+    assert(
+        day3_count2(
+            "#..#..#\n"
+            ".......\n"
+            ".......\n"
+            "#..#..#\n"
+            ".......\n"
+            ".......\n"
+            "#..#..#\n"
+        ) == 6
+    );
+    assert(
+        day3_count2(
+            "#.###\n"
+            ".##.#\n"
+            "##.##\n"
+            ".#.#.\n"
+            ".##.#\n"
+        ) == 5
+    );
+    assert(
+        day3_count2(
+            "#######\n"
+            "#######\n"
+            "#######\n"
+            "#######\n"
+            "#######\n"
+            "#######\n"
+            "#######\n"
+        ) == 196
+    );
 
     day3_count(fs_readfile("input/day03.txt"));
     day3_count2(fs_readfile("input/day03.txt"));
