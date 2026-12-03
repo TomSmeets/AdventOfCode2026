@@ -44,7 +44,7 @@ static bool map_is_tree(Map *map, int x, int y) {
     return map->data[y*map->pitch + x] == '#';
 }
 
-static u32 map_count_squares_at(Map *map) {
+static u32 map_count_squares(Map *map) {
     u32 count = 0;
     for (int y0 = 0; y0 < map->sy; ++y0) {
         for (int x0 = 0; x0 < map->sx; ++x0) {
@@ -59,7 +59,7 @@ static u32 map_count_squares_at(Map *map) {
                 if (!map_is_tree(map, x1, y0)) continue;
                 if (!map_is_tree(map, x0, y1)) continue;
                 if (!map_is_tree(map, x1, y1)) continue;
-                printf("Square %dx%d+%d\n", x0, y0, i);
+                // printf("Square %dx%d+%d\n", x0, y0, i);
                 count++;
             }
         }
@@ -67,13 +67,52 @@ static u32 map_count_squares_at(Map *map) {
     return count;
 }
 
+// Part 2
+static u32 map_count_squares2(Map *map) {
+    u32 count = 0;
+    for (int y0 = 0; y0 < map->sy; ++y0) {
+        for (int x0 = 0; x0 < map->sx; ++x0) {
+            if (!map_is_tree(map, x0, y0)) continue;
+                for (int dy = 0; y0 + dy < map->sy; ++dy) {
+                    for (int dx = 1; x0 + dx < map->sx; ++dx) {
+                        int x1 = x0 + dx;
+                        int y1 = y0 + dy;
+
+                        int x2 = x1 - dy;
+                        int y2 = y1 + dx;
+
+                        int x3 = x2 - dx;
+                        int y3 = y2 - dy;
+
+                        if (!map_is_tree(map, x1, y1)) continue;
+                        if (!map_is_tree(map, x2, y2)) continue;
+                        if (!map_is_tree(map, x3, y3)) continue;
+                        // printf("Square %dx%d+%dx%d\n", x0, y0, dx, dy);
+                        count++;
+                    }
+                }
+            }
+        }
+    return count;
+}
+
 static int day3_count(char *map_data) {
     Map map = map_new(map_data);
-    printf("Map:\n%s", map_data);
-    printf("Size %ux%u\n", map.sx, map.sy);
+    // printf("Map:\n%s", map_data);
+    // printf("Size %ux%u\n", map.sx, map.sy);
 
-    u32 count = map_count_squares_at(&map);
+    u32 count = map_count_squares(&map);
     printf("Count:%u\n", count);
+    return count;
+}
+
+static int day3_count2(char *map_data) {
+    Map map = map_new(map_data);
+    // printf("Map:\n%s", map_data);
+    // printf("Size %ux%u\n", map.sx, map.sy);
+
+    u32 count = map_count_squares2(&map);
+    printf("Count2:%u\n", count);
     return count;
 }
 
@@ -101,5 +140,46 @@ static void day03(void) {
         "#..#\n"
     ) == 2);
 
+    assert(day3_count2(
+        "#...#\n"
+        ".....\n"
+        ".....\n"
+        ".....\n"
+        "#...#\n"
+    ) == 1);
+    assert(day3_count2(
+        ".#...\n"
+        "....#\n"
+        ".....\n"
+        "#....\n"
+        "...#.\n"
+    ) == 1);
+    assert(day3_count2(
+        "#..#..#\n"
+        ".......\n"
+        ".......\n"
+        "#..#..#\n"
+        ".......\n"
+        ".......\n"
+        "#..#..#\n"
+    ) == 6);
+    assert(day3_count2(
+        "#.###\n"
+        ".##.#\n"
+        "##.##\n"
+        ".#.#.\n"
+        ".##.#\n"
+    ) == 5);
+    assert(day3_count2(
+        "#######\n"
+        "#######\n"
+        "#######\n"
+        "#######\n"
+        "#######\n"
+        "#######\n"
+        "#######\n"
+    ) == 196);
+
     day3_count(fs_readfile("input/day03.txt"));
+    day3_count2(fs_readfile("input/day03.txt"));
 }
