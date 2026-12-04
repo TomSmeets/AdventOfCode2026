@@ -58,3 +58,27 @@ static void parse_whitespace(Parse *p) {
         parse_next(p);
     }
 }
+
+typedef struct {
+    u32 len;
+    u32 cap;
+    char *data;
+} String;
+
+static String parse_line(Parse *p) {
+    char *start = p->data;
+    char *end   = 0;
+    for (;;) {
+        u8 c = parse_peek(p);
+        end = p->data;
+        parse_next(p);
+        if(c == '\n') break;
+        if(c == 0) break;
+    }
+    return (String){
+        .len = end - start,
+        .cap = end - start,
+        .data = start,
+    };
+}
+
