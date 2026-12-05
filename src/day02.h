@@ -27,7 +27,7 @@ static u64 travel1(const char *prog) {
         }
     }
 
-    printf("Part 1: %s = %lu\n", prog, res);
+    printf("Day2 Part1: %lu\n", res);
     return res;
 }
 
@@ -64,23 +64,19 @@ static u64 travel2(const char *prog) {
         pos = j;
     }
 
-    printf("Part 2: %s = %lu\n", prog, res);
+    printf("Day2 Part2: %lu\n", res);
     return res;
 }
 
 static void day02() {
-    printf("==== Day 2 ====\n");
-
     char *data = fs_readfile("input/day02.txt");
     if (error) return;
 
-    printf("Part1: \n");
     assert(travel1("roygbv") == 11);
     assert(travel1("vbgyor") == 30);
     assert(travel1("vvvvvv") == 35);
     assert(travel1(data) == 3798);
 
-    printf("Part2: \n");
     assert(travel2("rybryb") == 32);
     assert(travel2("vrvbvg") == 33);
     assert(travel2("groovyyoyo") == 55);

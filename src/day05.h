@@ -196,7 +196,7 @@ static i64 day05_part1(char *input) {
     Combos combo = {};
     day05_count1(&opts, &combo, 0, 3);
     i64 sum = combo_sum(&combo);
-    printf("Part1: %lu\n", sum);
+    printf("Day5 Part1: %lu\n", sum);
     return sum;
 }
 
@@ -207,7 +207,7 @@ static i64 day05_part2(char *input) {
     Combos combo = {};
     day05_count2(&opts, &combo, 0);
     i64 sum = combo_sum(&combo);
-    printf("Part2: %lu\n", sum);
+    printf("Day5 Part2: %lu\n", sum);
     return sum;
 }
 
@@ -220,8 +220,8 @@ static void day05(void) {
 
     Combos combo = {};
     assert(day05_part1("[9] [*9] [/2] [1->9] [oct] [bksp]") == 4268);
-    assert(day05_part1("[bksp] [0->3] [*6] [7] [oct] [*8] [1] [1->9] [/2]") == 14771);
-
     assert(day05_part2("[9] [*9] [/2] [1->9] [oct] [bksp]") == 35332647);
+
+    assert(day05_part1("[bksp] [0->3] [*6] [7] [oct] [*8] [1] [1->9] [/2]") == 14771);
     assert(day05_part2("[bksp] [0->3] [*6] [7] [oct] [*8] [1] [1->9] [/2]") == 43203833);
 }

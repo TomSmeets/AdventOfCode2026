@@ -122,7 +122,7 @@ static u32 checkcode(u32 code_len, char *code) {
         }
 
         if(!fail) {
-            printf("OK: %u %.*s\n", instr_len, instr_len, instr);
+            // printf("OK: %u %.*s\n", instr_len, instr_len, instr);
             return instr_len;
         }
     }
@@ -134,24 +134,24 @@ static u32 checkcode1(char *code) {
 }
 
 static void day04() {
-    // assert(checkcode1("rgbrgbrgbr") == 3);
-    // assert(checkcode1("bbbbbbbbbb") == 1);
-    // assert(checkcode1("o??v???y")  == 5);
-    // assert(checkcode1("??bg?v??") == 4);
+    assert(checkcode1("rgbrgbrgbr") == 3);
+    assert(checkcode1("bbbbbbbbbb") == 1);
+    assert(checkcode1("o??v???y")  == 5);
+    assert(checkcode1("??bg?v??") == 4);
 
     char *input = fs_readfile("input/day04.txt");
-    // Parse p = { input };
+    Parse p = { input };
 
-    // u64 count = 0;
-    // while(parse_peek(&p)) {
-    //     String line = parse_line(&p);
-    //     u32 count1 = checkcode(line.len, line.data);
-    //     assert(count1 > 0);
-    //     count += count1;
-    // }
+    u64 count = 0;
+    while(parse_peek(&p)) {
+        String line = parse_line(&p);
+        u32 count1 = checkcode(line.len, line.data);
+        assert(count1 > 0);
+        count += count1;
+    }
 
-    // printf("Total: %lu\n", count);
-    // assert(count == 8041);
+    printf("Day4 Part1: %lu\n", count);
+    assert(count == 8041);
 
     u32 j = 0;
     for(u32 i = 0;; ++i) {
@@ -160,5 +160,7 @@ static void day04() {
         if (input[i] == 0) break;
     }
 
-    printf("Code: %d\n", checkcode(strlen(input), input));
+    u32 count2 = checkcode(strlen(input), input);
+    printf("Day4 Part2: %d\n", count2);
+    assert(count2 == 1601);
 }

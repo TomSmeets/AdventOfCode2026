@@ -101,7 +101,7 @@ static int day3_count(char *map_data) {
     // printf("Size %ux%u\n", map.sx, map.sy);
 
     u32 count = map_count_squares(&map);
-    printf("Count:%u\n", count);
+    printf("Day3 Part1: %u\n", count);
     return count;
 }
 
@@ -111,7 +111,7 @@ static int day3_count2(char *map_data) {
     // printf("Size %ux%u\n", map.sx, map.sy);
 
     u32 count = map_count_squares2(&map);
-    printf("Count2:%u\n", count);
+    printf("Day3 Part2: %u\n", count);
     return count;
 }
 
@@ -195,6 +195,6 @@ static void day03(void) {
         ) == 196
     );
 
-    day3_count(fs_readfile("input/day03.txt"));
-    day3_count2(fs_readfile("input/day03.txt"));
+    assert(day3_count(fs_readfile("input/day03.txt")) == 394);
+    assert(day3_count2(fs_readfile("input/day03.txt")) == 1968);
 }

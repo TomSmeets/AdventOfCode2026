@@ -18,7 +18,6 @@ static void day01() {
         if (parse_peek(&p) == 0) break;
         u32 num = parse_num(&p);
         parse_whitespace(&p);
-        printf("num: %d\n", num);
         assert(num < MAX_NUMS);
         counts[num]++;
     }
@@ -33,12 +32,13 @@ static void day01() {
             if (counts[i] > counts[max]) max = i;
             if (counts[i] < counts[min] || counts[min] == 0) min = i;
         }
-        printf("Min: %d = %d\n", min, counts[min]);
-        printf("MAX: %d = %d\n", max, counts[max]);
         min_prod *= min;
         max_prod *= max;
         counts[max] = 0;
+        counts[min] = 0;
     }
-    printf("Part1: %lu\n", max_prod);
-    printf("Part2: %lu\n", min_prod);
+    printf("Day1 Part1: %lu\n", max_prod);
+    printf("Day1 Part2: %lu\n", min_prod);
+    assert(max_prod == 50516100);
+    assert(min_prod == 65444400);
 }
