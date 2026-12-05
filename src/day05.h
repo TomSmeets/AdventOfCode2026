@@ -30,13 +30,6 @@ typedef struct {
     i64 b;
 } Button;
 
-static void parse_label(Parse *p, char *lab) {
-    while(*lab) {
-        assert(parse_next(p) == *lab++);
-    }
-}
-
-
 static Button parse_button(Parse *p) {
     Button btn = {};
     assert(parse_next(p) == '[');
@@ -90,6 +83,48 @@ static void button_show(Button *b) {
     }
 }
 
+static i64 button_apply(Button *b, i64 input) {
+    if(b->type == BUTTON_APPEND) {
+        // [3] -> 0 -> 3 -> 33
+        return input * 10 + b->a;
+    } else if(b->type == BUTTON_MUL) {
+        // [*11] -> 123 -> 1353
+        return input * b->a;
+    } else if(b->type == BUTTON_DIV) {
+        // [/11] -> 16 -> 2
+        return input / b->a;
+    } else if(b->type == BUTTON_OCT) {
+        // [oct]  -> 123 -> 173
+        i64 output = 0;
+        i64 mul    = 1;
+        for(;;) {
+            if(input == 0) break;
+            i64 mod = input % 8;
+            output += mod * mul;
+            input /= 8;
+            mul *= 10;
+        }
+        return output;
+    } else if(b->type == BUTTON_BKSP) {
+        // [bksp] -> 123 -> 12
+        return input / 10;
+    } else if(b->type == BUTTON_REPLACE) {
+        // [1->8] -> 101 -> 808
+        i64 output = 0;
+        i64 mul    = 1;
+        for(;;) {
+            i64 mod = input % 10;
+            if (mod == b->a) mod = b->b;
+            output += mod * mul;
+            input /= 10;
+            mul *= 10;
+            if(input == 0) break;
+        }
+        return output;
+    } else {
+        assert(false);
+    }
+}
 
 typedef struct {
     u32 count;
@@ -108,12 +143,12 @@ static void parse_options(Button_Options *opts, Parse *p) {
     }
 }
 
-
 typedef struct {
     u32 count;
     i64 num[1024*32];
 } Combos;
 
+// Returns true when it is a new combo
 static bool combo_add(Combos *cm, i64 num) {
     for(u32 i = 0; i < cm->count; ++i) {
         if(cm->num[i] == num)  return false;
@@ -121,47 +156,6 @@ static bool combo_add(Combos *cm, i64 num) {
     cm->num[cm->count++] = num;
     return true;
 }
-
-
-static i64 button_apply(Button *b, i64 input) {
-    if(b->type == BUTTON_NONE) {
-        return input;
-    } else if(b->type == BUTTON_APPEND) {
-        return input * 10 + b->a;
-    } else if(b->type == BUTTON_MUL) {
-        return input * b->a;
-    } else if(b->type == BUTTON_DIV) {
-        return input / b->a;
-    } else if(b->type == BUTTON_OCT) {
-        i64 output = 0;
-        i64 mul    = 1;
-        for(;;) {
-            if(input == 0) break;
-            i64 mod = input % 8;
-            output += mod * mul;
-            input /= 8;
-            mul *= 10;
-        }
-        return output;
-    } else if(b->type == BUTTON_BKSP) {
-        return input / 10;
-    } else if(b->type == BUTTON_REPLACE) {
-        i64 output = 0;
-        i64 mul    = 1;
-        for(;;) {
-            i64 mod = input % 10;
-            if (mod == b->a) mod = b->b;
-            output += mod * mul;
-            input /= 10;
-            mul *= 10;
-            if(input == 0) break;
-        }
-        return output;
-    } else {
-        assert(false);
-    }
-}
-
 
 // Part 1
 static void day05_count1(Button_Options *opts, Combos *combo, int num, int depth) {

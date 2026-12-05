@@ -41,6 +41,12 @@ static u8 parse_next(Parse *p) {
     return ret;
 }
 
+static void parse_label(Parse *p, char *lab) {
+    while(*lab) {
+        assert(parse_next(p) == *lab++);
+    }
+}
+
 static u32 parse_num(Parse *p) {
     u32 num = 0;
     for (;;) {
