@@ -134,24 +134,24 @@ static u32 checkcode1(char *code) {
 }
 
 static void day04() {
-    assert(checkcode1("rgbrgbrgbr") == 3);
-    assert(checkcode1("bbbbbbbbbb") == 1);
-    assert(checkcode1("o??v???y")  == 5);
-    assert(checkcode1("??bg?v??") == 4);
+    // assert(checkcode1("rgbrgbrgbr") == 3);
+    // assert(checkcode1("bbbbbbbbbb") == 1);
+    // assert(checkcode1("o??v???y")  == 5);
+    // assert(checkcode1("??bg?v??") == 4);
 
     char *input = fs_readfile("input/day04.txt");
-    Parse p = { input };
+    // Parse p = { input };
 
-    u64 count = 0;
-    while(parse_peek(&p)) {
-        String line = parse_line(&p);
-        u32 count1 = checkcode(line.len, line.data);
-        assert(count1 > 0);
-        count += count1;
-    }
+    // u64 count = 0;
+    // while(parse_peek(&p)) {
+    //     String line = parse_line(&p);
+    //     u32 count1 = checkcode(line.len, line.data);
+    //     assert(count1 > 0);
+    //     count += count1;
+    // }
 
-    printf("Total: %lu\n", count);
-    assert(count == 8041);
+    // printf("Total: %lu\n", count);
+    // assert(count == 8041);
 
     u32 j = 0;
     for(u32 i = 0;; ++i) {

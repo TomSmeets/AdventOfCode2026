@@ -35,9 +35,10 @@ static u8 parse_peek(Parse *p) {
     return *p->data;
 }
 
-static void parse_next(Parse *p) {
-    if (parse_peek(p) == 0) return;
-    p->data++;
+static u8 parse_next(Parse *p) {
+    u8 ret = parse_peek(p);
+    if (ret) p->data++;
+    return ret;
 }
 
 static u32 parse_num(Parse *p) {
