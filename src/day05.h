@@ -1,6 +1,6 @@
 #pragma once
-#include "type.h"
 #include "parse.h"
+#include "type.h"
 #include <assert.h>
 
 // start = 0
@@ -25,7 +25,7 @@ typedef enum {
 } ButtonType;
 
 typedef struct {
-    ButtonType  type;
+    ButtonType type;
     i64 a;
     i64 b;
 } Button;
@@ -35,14 +35,14 @@ static Button parse_button(Parse *p) {
     assert(parse_next(p) == '[');
 
     char c = parse_peek(p);
-    if(c == '*') {
+    if (c == '*') {
         parse_next(p);
         btn.type = BUTTON_MUL;
-        btn.a    = parse_num(p);
-    } else if (c=='/') {
+        btn.a = parse_num(p);
+    } else if (c == '/') {
         parse_next(p);
         btn.type = BUTTON_DIV;
-        btn.a    = parse_num(p);
+        btn.a = parse_num(p);
     } else if (c == 'o') {
         parse_label(p, "oct");
         btn.type = BUTTON_OCT;
@@ -51,7 +51,7 @@ static Button parse_button(Parse *p) {
         btn.type = BUTTON_BKSP;
     } else {
         btn.a = parse_num(p);
-        if(parse_peek(p) == '-') {
+        if (parse_peek(p) == '-') {
             parse_label(p, "->");
             btn.type = BUTTON_REPLACE;
             btn.b = parse_num(p);
@@ -64,19 +64,19 @@ static Button parse_button(Parse *p) {
 }
 
 static void button_show(Button *b) {
-    if(b->type == BUTTON_NONE) {
+    if (b->type == BUTTON_NONE) {
         printf("None\n");
-    } else if(b->type == BUTTON_APPEND) {
+    } else if (b->type == BUTTON_APPEND) {
         printf("APPEND %ld\n", b->a);
-    } else if(b->type == BUTTON_MUL) {
+    } else if (b->type == BUTTON_MUL) {
         printf("MUL %ld\n", b->a);
-    } else if(b->type == BUTTON_DIV) {
+    } else if (b->type == BUTTON_DIV) {
         printf("DIV %ld\n", b->a);
-    } else if(b->type == BUTTON_OCT) {
+    } else if (b->type == BUTTON_OCT) {
         printf("OCT\n");
-    } else if(b->type == BUTTON_BKSP) {
+    } else if (b->type == BUTTON_BKSP) {
         printf("BKSP\n");
-    } else if(b->type == BUTTON_REPLACE) {
+    } else if (b->type == BUTTON_REPLACE) {
         printf("REPLACE %ld -> %ld\n", b->a, b->b);
     } else {
         assert(false);
@@ -84,41 +84,41 @@ static void button_show(Button *b) {
 }
 
 static i64 button_apply(Button *b, i64 input) {
-    if(b->type == BUTTON_APPEND) {
+    if (b->type == BUTTON_APPEND) {
         // [3] -> 0 -> 3 -> 33
         return input * 10 + b->a;
-    } else if(b->type == BUTTON_MUL) {
+    } else if (b->type == BUTTON_MUL) {
         // [*11] -> 123 -> 1353
         return input * b->a;
-    } else if(b->type == BUTTON_DIV) {
+    } else if (b->type == BUTTON_DIV) {
         // [/11] -> 16 -> 2
         return input / b->a;
-    } else if(b->type == BUTTON_OCT) {
+    } else if (b->type == BUTTON_OCT) {
         // [oct]  -> 123 -> 173
         i64 output = 0;
-        i64 mul    = 1;
-        for(;;) {
-            if(input == 0) break;
+        i64 mul = 1;
+        for (;;) {
+            if (input == 0) break;
             i64 mod = input % 8;
             output += mod * mul;
             input /= 8;
             mul *= 10;
         }
         return output;
-    } else if(b->type == BUTTON_BKSP) {
+    } else if (b->type == BUTTON_BKSP) {
         // [bksp] -> 123 -> 12
         return input / 10;
-    } else if(b->type == BUTTON_REPLACE) {
+    } else if (b->type == BUTTON_REPLACE) {
         // [1->8] -> 101 -> 808
         i64 output = 0;
-        i64 mul    = 1;
-        for(;;) {
+        i64 mul = 1;
+        for (;;) {
             i64 mod = input % 10;
             if (mod == b->a) mod = b->b;
             output += mod * mul;
             input /= 10;
             mul *= 10;
-            if(input == 0) break;
+            if (input == 0) break;
         }
         return output;
     } else {
@@ -134,7 +134,7 @@ typedef struct {
 static void parse_options(Button_Options *opts, Parse *p) {
     for (;;) {
         parse_whitespace(p);
-        if(parse_peek(p) == 0) break;
+        if (parse_peek(p) == 0) break;
         Button b = parse_button(p);
         assert(b.type != BUTTON_NONE);
         opts->options[opts->count++] = b;
@@ -145,13 +145,13 @@ static void parse_options(Button_Options *opts, Parse *p) {
 
 typedef struct {
     u32 count;
-    i64 num[1024*32];
+    i64 num[1024 * 32];
 } Combos;
 
 // Returns true when it is a new combo
 static bool combo_add(Combos *cm, i64 num) {
-    for(u32 i = 0; i < cm->count; ++i) {
-        if(cm->num[i] == num)  return false;
+    for (u32 i = 0; i < cm->count; ++i) {
+        if (cm->num[i] == num) return false;
     }
     cm->num[cm->count++] = num;
     return true;
@@ -160,8 +160,8 @@ static bool combo_add(Combos *cm, i64 num) {
 // Part 1
 static void day05_count1(Button_Options *opts, Combos *combo, int num, int depth) {
     combo_add(combo, num);
-    if(depth == 0) return;
-    for(u32 i = 0; i < opts->count; ++i) {
+    if (depth == 0) return;
+    for (u32 i = 0; i < opts->count; ++i) {
         Button *btn = &opts->options[i];
         i64 num2 = button_apply(btn, num);
         day05_count1(opts, combo, num2, depth - 1);
@@ -173,7 +173,7 @@ static void day05_count2(Button_Options *opts, Combos *combo, int num) {
     if (num >= 10000) return;
     if (!combo_add(combo, num)) return;
 
-    for(u32 i = 0; i < opts->count; ++i) {
+    for (u32 i = 0; i < opts->count; ++i) {
         Button *btn = &opts->options[i];
         i64 num2 = button_apply(btn, num);
         day05_count2(opts, combo, num2);
@@ -182,7 +182,7 @@ static void day05_count2(Button_Options *opts, Combos *combo, int num) {
 
 static i64 combo_sum(Combos *combo) {
     i64 sum = 0;
-    for(u32 i = 0 ; i < combo->count; ++i) {
+    for (u32 i = 0; i < combo->count; ++i) {
         i64 num = combo->num[i];
         sum += num;
     }
@@ -190,7 +190,7 @@ static i64 combo_sum(Combos *combo) {
 }
 
 static i64 day05_part1(char *input) {
-    Parse p = { input };
+    Parse p = {input};
     Button_Options opts = {};
     parse_options(&opts, &p);
     Combos combo = {};
@@ -201,7 +201,7 @@ static i64 day05_part1(char *input) {
 }
 
 static i64 day05_part2(char *input) {
-    Parse p = { input };
+    Parse p = {input};
     Button_Options opts = {};
     parse_options(&opts, &p);
     Combos combo = {};

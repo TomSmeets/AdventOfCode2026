@@ -1,9 +1,9 @@
-#include "type.h"
 #include "error.h"
 #include "parse.h"
-#include <string.h>
+#include "type.h"
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 
 static u32 matchlen(String *code, String *instr) {
     u32 i = 0;
@@ -32,19 +32,19 @@ typedef struct {
 } Result;
 
 static bool solve(String *code, String *instr, int depth) {
-    if(instr->len == depth) {
+    if (instr->len == depth) {
         return check_barcode(code, instr);
     }
 
     u32 score = 0;
     // Skip instructions where the first part does not match
-    if(instr->len > 1) {
+    if (instr->len > 1) {
         score = matchlen(code, instr);
         if (score < instr->len) return false;
     }
 
     char *opts = "roygbv";
-    for(u32 i = 0; i < 6; ++i) {
+    for (u32 i = 0; i < 6; ++i) {
         instr->data[instr->len++] = opts[i];
         if (solve(code, instr, depth)) return true;
         instr->len--;
@@ -61,9 +61,9 @@ static int findcode1(String code) {
     instr.len = 0;
     instr.cap = sizeof(instr_buffer);
 
-    for(u32 i = 1; i < DEPTH; ++i) {
-        if(i > 10) printf("Depth: %d\n", i);
-        if(solve(&code, &instr, i)) return i;
+    for (u32 i = 1; i < DEPTH; ++i) {
+        if (i > 10) printf("Depth: %d\n", i);
+        if (solve(&code, &instr, i)) return i;
     }
 
     assert(0);
@@ -73,13 +73,13 @@ static int findcode1(String code) {
 static int findcode(char *code_buf) {
     String code = {};
     code.data = code_buf;
-    code.len  = strlen(code.data);
+    code.len = strlen(code.data);
     code.cap = code.len;
     return findcode1(code);
 }
 
 static u32 checkcode(u32 code_len, char *code) {
-    u8 instr[1024*16];
+    u8 instr[1024 * 16];
 
     // split int segments of length n
     // rest is ??
@@ -87,27 +87,27 @@ static u32 checkcode(u32 code_len, char *code) {
     //
 
     // Consider segments of instruction length
-    for(u32 instr_len = 1; instr_len < sizeof(instr)/sizeof(instr[0]); ++instr_len) {
+    for (u32 instr_len = 1; instr_len < sizeof(instr) / sizeof(instr[0]); ++instr_len) {
         bool fail = false;
         // printf("ILen=%u\n", instr_len);
 
         // For each instruction, compare with code segments
-        for(u32 i = 0; i < instr_len; ++i) {
+        for (u32 i = 0; i < instr_len; ++i) {
             if (fail) break;
             u8 chr = '?';
 
             // Code segments are split into parts of instr_len
-            for(u32 o = 0; o < code_len; o += instr_len) {
+            for (u32 o = 0; o < code_len; o += instr_len) {
                 char c = i + o < code_len ? code[i + o] : '?';
 
                 // wildcard -> always ok
-                if(c == '?') continue;
+                if (c == '?') continue;
 
                 // Same char -> ok
-                if(c == chr) continue;
+                if (c == chr) continue;
 
                 // chr is still wildcard -> Ok, but make it specific
-                if(chr == '?') {
+                if (chr == '?') {
                     chr = c;
                     continue;
                 }
@@ -121,7 +121,7 @@ static u32 checkcode(u32 code_len, char *code) {
             instr[i] = chr;
         }
 
-        if(!fail) {
+        if (!fail) {
             // printf("OK: %u %.*s\n", instr_len, instr_len, instr);
             return instr_len;
         }
@@ -136,14 +136,14 @@ static u32 checkcode1(char *code) {
 static void day04() {
     assert(checkcode1("rgbrgbrgbr") == 3);
     assert(checkcode1("bbbbbbbbbb") == 1);
-    assert(checkcode1("o??v???y")  == 5);
+    assert(checkcode1("o??v???y") == 5);
     assert(checkcode1("??bg?v??") == 4);
 
     char *input = fs_readfile("input/day04.txt");
-    Parse p = { input };
+    Parse p = {input};
 
     u64 count = 0;
-    while(parse_peek(&p)) {
+    while (parse_peek(&p)) {
         String line = parse_line(&p);
         u32 count1 = checkcode(line.len, line.data);
         assert(count1 > 0);
@@ -154,7 +154,7 @@ static void day04() {
     assert(count == 8041);
 
     u32 j = 0;
-    for(u32 i = 0;; ++i) {
+    for (u32 i = 0;; ++i) {
         if (input[i] == '\n') continue;
         input[j++] = input[i];
         if (input[i] == 0) break;

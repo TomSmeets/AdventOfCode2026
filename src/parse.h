@@ -42,7 +42,7 @@ static u8 parse_next(Parse *p) {
 }
 
 static void parse_label(Parse *p, char *lab) {
-    while(*lab) {
+    while (*lab) {
         assert(parse_next(p) == *lab++);
     }
 }
@@ -74,13 +74,13 @@ typedef struct {
 
 static String parse_line(Parse *p) {
     char *start = p->data;
-    char *end   = 0;
+    char *end = 0;
     for (;;) {
         u8 c = parse_peek(p);
         end = p->data;
         parse_next(p);
-        if(c == '\n') break;
-        if(c == 0) break;
+        if (c == '\n') break;
+        if (c == 0) break;
     }
     return (String){
         .len = end - start,
@@ -88,4 +88,3 @@ static String parse_line(Parse *p) {
         .data = start,
     };
 }
-
