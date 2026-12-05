@@ -103,7 +103,7 @@ static void parse_options(Button_Options *opts, Parse *p) {
         Button b = parse_button(p);
         assert(b.type != BUTTON_NONE);
         opts->options[opts->count++] = b;
-        button_show(&b);
+        // button_show(&b);
         parse_whitespace(p);
     }
 }
@@ -163,52 +163,71 @@ static i64 button_apply(Button *b, i64 input) {
 }
 
 
-static void doit05(Button_Options *opts, Combos *combo, int num, int depth) {
+// Part 1
+static void day05_count1(Button_Options *opts, Combos *combo, int num, int depth) {
     combo_add(combo, num);
-
     if(depth == 0) return;
     for(u32 i = 0; i < opts->count; ++i) {
-        // printf("%d / %d\n", i, opts->count);
         Button *btn = &opts->options[i];
-        // button_show(btn);
-
         i64 num2 = button_apply(btn, num);
-        doit05(opts, combo, num2, depth - 1);
+        day05_count1(opts, combo, num2, depth - 1);
     }
 }
 
-
-static void doit05_2(Button_Options *opts, Combos *combo, int num) {
+// Part 2
+static void day05_count2(Button_Options *opts, Combos *combo, int num) {
+    if (num >= 10000) return;
     if (!combo_add(combo, num)) return;
 
-    // if(depth == 0) return;
     for(u32 i = 0; i < opts->count; ++i) {
         Button *btn = &opts->options[i];
         i64 num2 = button_apply(btn, num);
-        if(num2 >= 10000) continue;
-        doit05_2(opts, combo, num2);
+        day05_count2(opts, combo, num2);
     }
+}
+
+static i64 combo_sum(Combos *combo) {
+    i64 sum = 0;
+    for(u32 i = 0 ; i < combo->count; ++i) {
+        i64 num = combo->num[i];
+        sum += num;
+    }
+    return sum;
+}
+
+static i64 day05_part1(char *input) {
+    Parse p = { input };
+    Button_Options opts = {};
+    parse_options(&opts, &p);
+    Combos combo = {};
+    day05_count1(&opts, &combo, 0, 3);
+    i64 sum = combo_sum(&combo);
+    printf("Part1: %lu\n", sum);
+    return sum;
+}
+
+static i64 day05_part2(char *input) {
+    Parse p = { input };
+    Button_Options opts = {};
+    parse_options(&opts, &p);
+    Combos combo = {};
+    day05_count2(&opts, &combo, 0);
+    i64 sum = combo_sum(&combo);
+    printf("Part2: %lu\n", sum);
+    return sum;
 }
 
 static void day05(void) {
-    Parse p = { "[bksp] [0->3] [*6] [7] [oct] [*8] [1] [1->9] [/2]" };
-    // Parse p = { "[9] [*9] [/2] [1->9] [oct] [bksp]" };
-
     assert(button_apply(&(Button){.type = BUTTON_OCT}, 123) == 173);
     assert(button_apply(&(Button){.type = BUTTON_OCT}, 173) == 255);
     assert(button_apply(&(Button){.type = BUTTON_REPLACE, 1, 8}, 101) == 808);
 
-    Button_Options opts = {};
-    parse_options(&opts, &p);
+    // Parse p = { "[9] [*9] [/2] [1->9] [oct] [bksp]" };
 
     Combos combo = {};
-    doit05_2(&opts, &combo, 0);
+    assert(day05_part1("[9] [*9] [/2] [1->9] [oct] [bksp]") == 4268);
+    assert(day05_part1("[bksp] [0->3] [*6] [7] [oct] [*8] [1] [1->9] [/2]") == 14771);
 
-    i64 sum = 0;
-    for(u32 i = 0 ; i < combo.count; ++i) {
-        i64 num = combo.num[i];
-        sum += num;
-        printf("[%d] %ld\n", i, num);
-    }
-    printf("Sum: %ld\n", sum);
+    assert(day05_part2("[9] [*9] [/2] [1->9] [oct] [bksp]") == 35332647);
+    assert(day05_part2("[bksp] [0->3] [*6] [7] [oct] [*8] [1] [1->9] [/2]") == 43203833);
 }
