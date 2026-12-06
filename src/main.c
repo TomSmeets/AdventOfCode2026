@@ -3,12 +3,14 @@
 #include "day03.h"
 #include "day04.h"
 #include "day05.h"
+#include "day06.h"
 
 int main(int argc, char **argv) {
-    day01();
-    day02();
-    day03();
-    day04();
-    day05();
+    // day01();
+    // day02();
+    // day03();
+    // day04();
+    // day05();
+    day06();
     if (error) printf("ERROR: %s\n", error);
 }
