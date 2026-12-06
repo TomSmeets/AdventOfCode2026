@@ -9,7 +9,7 @@
 typedef struct Node Node;
 struct Node {
     u32 id;
-    
+
     // Node exists
     bool valid;
 
@@ -25,7 +25,7 @@ struct Node {
 
 typedef struct {
     u32 node_count;
-    Node node_list[1024*2];
+    Node node_list[1024 * 2];
 } Graph;
 
 static void graph_add_directed(Graph *g, u32 a, u32 b) {
@@ -44,16 +44,16 @@ static void graph_add(Graph *g, u32 a, u32 b) {
 }
 
 static void parse_graph(Parse *p, Graph *g) {
-    for(;;) {
+    for (;;) {
         parse_whitespace(p);
-        if(parse_peek(p) == 0) break;
+        if (parse_peek(p) == 0) break;
         u32 a = parse_num(p);
         parse_label(p, "-");
 
-        for(;;) {
+        for (;;) {
             u32 b = parse_num(p);
             graph_add(g, a, b);
-            if(parse_peek(p) != ',') break;
+            if (parse_peek(p) != ',') break;
             parse_next(p);
         }
     }
@@ -61,13 +61,12 @@ static void parse_graph(Parse *p, Graph *g) {
 
 static void print_graph(Graph *g) {
     printf("Nodes:\n");
-    for(u32 i = 0; i < g->node_count; ++i) {
+    for (u32 i = 0; i < g->node_count; ++i) {
         Node *n = g->node_list + i;
-        if(!n->valid) continue;
+        if (!n->valid) continue;
         printf("Node[%u] = e=%u x=%i y=%i\n", i, n->edge_count, n->x, n->y);
     }
 }
-
 
 // static u32 day06_part1(char *input) {
 //     Graph g = {};
@@ -76,7 +75,6 @@ static void print_graph(Graph *g) {
 //     u32 n = graph_find(&g);
 //     return n;
 // }
-
 
 static void graph_set_coord(Graph *g, u32 node, int x, int y) {
     g->node_list[node].has_coords = 1;
@@ -90,14 +88,13 @@ static Node *graph_get(Graph *g, u32 node) {
 
 static void graph_set_coords(Graph *g) {
     Node *cursor = 0;
-    for(u32 i = 0; i < g->node_count; ++i) {
+    for (u32 i = 0; i < g->node_count; ++i) {
         Node *n = g->node_list + i;
-        if(!n->valid) continue;
-        if(n->edge_count != 2) continue;
+        if (!n->valid) continue;
+        if (n->edge_count != 2) continue;
         cursor = n;
         break;
     }
-
 
     cursor->x = 1;
     cursor->y = 1;
@@ -115,7 +112,7 @@ static void graph_set_coords(Graph *g) {
             break;
         }
 
-        if(!next) break;
+        if (!next) break;
         next->has_coords = 1;
         next->x = cursor->x + 1;
         next->y = 1;
@@ -124,7 +121,7 @@ static void graph_set_coords(Graph *g) {
         // printf("Edge[%u] = %u,%u\n", cursor->id, cursor->x, cursor->y);
 
         // Found another corner
-        if(cursor->edge_count == 2) break;
+        if (cursor->edge_count == 2) break;
     }
 
     int above_y = 1;
@@ -157,24 +154,22 @@ static void graph_set_coords(Graph *g) {
     }
 }
 
-
-
 static void graph_flipx(Graph *g) {
-    for(u32 i = 0; i < g->node_count; ++i) {
+    for (u32 i = 0; i < g->node_count; ++i) {
         Node *node = g->node_list + i;
         node->x = -node->x;
     }
 }
 
 static void graph_flipy(Graph *g) {
-    for(u32 i = 0; i < g->node_count; ++i) {
+    for (u32 i = 0; i < g->node_count; ++i) {
         Node *node = g->node_list + i;
         node->y = -node->y;
     }
 }
 
 static void graph_rotate(Graph *g) {
-    for(u32 i = 0; i < g->node_count; ++i) {
+    for (u32 i = 0; i < g->node_count; ++i) {
         Node *node = g->node_list + i;
         int x2 = -node->y;
         int y2 = node->x;
@@ -184,7 +179,7 @@ static void graph_rotate(Graph *g) {
 }
 
 static void graph_offset(Graph *g, int dx, int dy) {
-    for(u32 i = 0; i < g->node_count; ++i) {
+    for (u32 i = 0; i < g->node_count; ++i) {
         Node *node = g->node_list + i;
         node->x += dx;
         node->y += dy;
@@ -199,18 +194,18 @@ static u32 day06_part1(char *input) {
 
     int max_x = 0;
     int max_y = 0;
-    for(u32 i = 0; i < g.node_count; ++i) {
+    for (u32 i = 0; i < g.node_count; ++i) {
         Node *node = g.node_list + i;
-        if(node->x > max_x) max_x = node->x;
-        if(node->y > max_y) max_y = node->y;
+        if (node->x > max_x) max_x = node->x;
+        if (node->y > max_y) max_y = node->y;
     }
 
     int mid_x = (max_x - 1) / 2 + 1;
     int mid_y = (max_y - 1) / 2 + 1;
-    for(u32 i = 0; i < g.node_count; ++i) {
+    for (u32 i = 0; i < g.node_count; ++i) {
         Node *node = g.node_list + i;
-        if(node->x != mid_x) continue;
-        if(node->y != mid_y) continue;
+        if (node->x != mid_x) continue;
+        if (node->y != mid_y) continue;
         printf("Center = %u @ %u,%u\n", node->id, node->x, node->y);
         return i;
     }
@@ -233,9 +228,9 @@ static Node *day06_part2(char *input) {
     int y3 = 35;
 
     // flips
-    for(u32 i = 0; i < 2; ++i){
+    for (u32 i = 0; i < 2; ++i) {
         // rotations
-        for(u32 j = 0; j < 4; ++j){
+        for (u32 j = 0; j < 4; ++j) {
             Node *n1 = &g.node_list[1];
             Node *n2 = &g.node_list[2];
             Node *n3 = &g.node_list[3];
@@ -248,7 +243,7 @@ static Node *day06_part2(char *input) {
             // printf("Node[%u] = %u,%u \n", n1->id, n1->x, n1->y);
             // printf("Node[%u] = %u,%u \n", n2->id, n2->x, n2->y);
             // printf("Node[%u] = %u,%u \n", n3->id, n3->x, n3->y);
-            if(n1_ok && n2_ok && n3_ok) {
+            if (n1_ok && n2_ok && n3_ok) {
                 Node *node = &g.node_list[2026];
                 printf("Node[%u] = %u,%u\n", node->id, node->x, node->y);
                 return node;
