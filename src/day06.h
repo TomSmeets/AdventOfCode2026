@@ -206,7 +206,8 @@ static u32 day06_part1(char *input) {
         Node *node = g.node_list + i;
         if (node->x != mid_x) continue;
         if (node->y != mid_y) continue;
-        printf("Center = %u @ %u,%u\n", node->id, node->x, node->y);
+        // printf("Center = %u @ %u,%u\n", node->id, node->x, node->y);
+        printf("Day6 Part1: %u\n", i);
         return i;
     }
     return 0;
@@ -245,7 +246,8 @@ static Node *day06_part2(char *input) {
             // printf("Node[%u] = %u,%u \n", n3->id, n3->x, n3->y);
             if (n1_ok && n2_ok && n3_ok) {
                 Node *node = &g.node_list[2026];
-                printf("Node[%u] = %u,%u\n", node->id, node->x, node->y);
+                // printf("Node[%u] = %u,%u\n", node->id, node->x, node->y);
+                printf("Day6 Part2: %u,%u\n", node->x, node->y);
                 return node;
             }
 
@@ -259,7 +261,6 @@ static Node *day06_part2(char *input) {
 }
 
 static void day06(void) {
-    assert(!error);
     char *input = fs_readfile("input/day06.txt");
     assert(day06_part1(input) == 1313);
 

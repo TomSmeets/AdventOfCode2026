@@ -1,5 +1,4 @@
 #pragma once
-#include "error.h"
 #include "type.h"
 #include <assert.h>
 #include <fcntl.h>
@@ -17,10 +16,10 @@ static char *fs_readfile(char *input) {
     char *ptr = malloc(size + 1);
 
     int fd = open(input, O_RDONLY);
-    check(fd >= 0);
+    assert(fd >= 0);
 
     size_t read_size = read(fd, ptr, size);
-    check(read_size == size);
+    assert(read_size == size);
 
     ptr[size] = 0;
     return ptr;

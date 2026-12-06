@@ -6,11 +6,11 @@
 #include "day06.h"
 
 int main(int argc, char **argv) {
-    // day01();
-    // day02();
-    // day03();
-    // day04();
-    // day05();
+    day01();
+    day02();
+    day03();
+    day04();
+    day05();
     day06();
     if (error) printf("ERROR: %s\n", error);
 }
