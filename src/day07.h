@@ -214,17 +214,37 @@ static void day07_part1(char *path) {
         parse_whitespace(&p);
     }
 
-    mtx_print(&mtx);
+    // Solve the equations
+    // mtx_print(&mtx);
     mtx_solve(&mtx);
-    mtx_print(&mtx);
+    // mtx_print(&mtx);
 
-    Point *pt = mtx_get_point(&mtx, str_from("X"));
+    // Solutions
+    Point *p_shovel = mtx_get_point(&mtx, str_from("SHOVEL"));
+    Point *p_x = mtx_get_point(&mtx, str_from("X"));
+
+    i64 part1_x = 0;
+    i64 part1_y = 0;
+    i64 part2_x = 0;
+    i64 part2_y = 0;
     for (u32 i = 0; i < mtx.row_count; ++i) {
         Row *row = mtx.rows + i;
-        if (row->values[pt->index] != 0) {
-            printf("P: %f, %f\n", row->pos[0], row->pos[1]);
+        if (row->values[p_shovel->index] != 0) {
+            part1_x = row->pos[0] + 0.5f;
+            part1_y = row->pos[1] + 0.5f;
+        }
+        if (row->values[p_x->index] != 0) {
+            part2_x = row->pos[0] + 0.5f;
+            part2_y = row->pos[1] + 0.5f;
         }
     }
+    printf("Day7 Part1: %ld,%ld\n", part1_x, part1_y);
+    assert(part1_x == 15794);
+    assert(part1_y == 14080);
+
+    printf("Day7 Part2: %ld,%ld\n", part2_x, part2_y);
+    assert(part2_x == 11968);
+    assert(part2_y == 14206);
 }
 
 static void day07(void) {
