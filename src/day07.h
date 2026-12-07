@@ -34,7 +34,7 @@ typedef struct {
 // [0]  A          =  1X + 3Y
 // [1]    - 2B + C = -1X - 3Y
 // [2]           C =  5X + 3Y
-// 
+//
 // Second Column
 // [1] /= -2
 //
@@ -42,7 +42,7 @@ typedef struct {
 // [0]  A            =     1X +     3Y
 // [1]    B - (1/2)C = (1/2)X + (3/2)Y
 // [2]             C =     5X +     3Y
-// 
+//
 // Third Column
 // [1] += (1/2)*[2]
 //
@@ -96,7 +96,7 @@ static void mtx_add_between(Matrix *mtx, String name, String a, String b) {
     Point *pa = mtx_get_point(mtx, a);
     Point *pb = mtx_get_point(mtx, b);
     Row *row = mtx_add_row(mtx);
-   
+
     //          P = (A + B)/2
     //         2P =  A + B
     // A + B - 2P = 0
