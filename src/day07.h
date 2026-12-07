@@ -9,6 +9,8 @@ typedef struct {
     String name;
 } Point;
 
+// Single matrix row
+// nA + mB + ... = oX + pY
 typedef struct {
     // A B ...
     f64 values[MAX_POINTS];
@@ -17,17 +19,50 @@ typedef struct {
     f64 pos[2];
 } Row;
 
+// Each row is an equation
+// [0]  A          = 1X + 3Y (A at 1,3)
+// [1]  A - 2B + C = 0       (B between A and C) (A + C = 2B)
+// [2] -A      + C = 4X      (C 4,0 from A)      (C = A + 4X)
+//
+// These can be solved by performing row operations
+//
+// First Column
+// [1] -= [0]
+// [2] += [0]
+//
+// Results in:
+// [0]  A          =  1X + 3Y
+// [1]    - 2B + C = -1X - 3Y
+// [2]           C =  5X + 3Y
+// 
+// Second Column
+// [1] /= -2
+//
+// Results in:
+// [0]  A            =     1X +     3Y
+// [1]    B - (1/2)C = (1/2)X + (3/2)Y
+// [2]             C =     5X +     3Y
+// 
+// Third Column
+// [1] += (1/2)*[2]
+//
+// Results in:
+// [0]  A     = 1X + 3Y
+// [1]    B   = 3X + 3Y
+// [2]      C = 5X + 3Y
 typedef struct {
-    // point[row][col]
-
-    // X Y A B C .....
+    // Matrix rows
+    // - every rule becomes a row (initially)
+    // - every point becomes a column
     u32 row_count;
     Row rows[MAX_RULES];
 
+    // Name -> Column index mapping
     u32 point_count;
     Point points[MAX_POINTS];
 } Matrix;
 
+// Get a point by name, or create one if it is new
 static Point *mtx_get_point(Matrix *mtx, String name) {
     for (u32 i = 0; i < mtx->point_count; ++i) {
         Point *point = mtx->points + i;
@@ -40,11 +75,13 @@ static Point *mtx_get_point(Matrix *mtx, String name) {
     return mtx->points + ix;
 }
 
+// Add a new row to the matrix, to be filled later
 static Row *mtx_add_row(Matrix *mtx) {
     assert(mtx->row_count < array_count(mtx->rows));
     return mtx->rows + mtx->row_count++;
 }
 
+// Create a 'name AT x,y' rule as a row in the matrix
 static void mtx_add_at(Matrix *mtx, String name, f64 x, f64 y) {
     Point *p = mtx_get_point(mtx, name);
     Row *row = mtx_add_row(mtx);
@@ -53,37 +90,44 @@ static void mtx_add_at(Matrix *mtx, String name, f64 x, f64 y) {
     row->values[p->index] = 1.0;
 }
 
-// P          = (A + B)/2
-// A + B - 2P = 0
+// Create a 'name BETWEEN a AND b' rule as a row in the matrix
 static void mtx_add_between(Matrix *mtx, String name, String a, String b) {
     Point *p = mtx_get_point(mtx, name);
     Point *pa = mtx_get_point(mtx, a);
     Point *pb = mtx_get_point(mtx, b);
     Row *row = mtx_add_row(mtx);
+   
+    //          P = (A + B)/2
+    //         2P =  A + B
+    // A + B - 2P = 0
     row->values[p->index] = -2.0;
     row->values[pa->index] = 1.0;
     row->values[pb->index] = 1.0;
 }
 
-// P     = F + dir
-// P - F = dir
+// Create a 'name dx,dy FROM from' rule as a row in the matrix
 static void mtx_add_rel(Matrix *mtx, String name, f64 dx, f64 dy, String from) {
     Point *p = mtx_get_point(mtx, name);
     Point *f = mtx_get_point(mtx, from);
     Row *row = mtx_add_row(mtx);
-    row->pos[0] = dx;
-    row->pos[1] = dy;
+
+    // P     = F + X + Y
+    // P - F =     X + Y
     row->values[p->index] = 1.0;
     row->values[f->index] = -1.0;
+    row->pos[0] = dx;
+    row->pos[1] = dy;
 }
 
+// Clamp floats close to zero to zero
 static f64 flt_simplify(f64 f) {
     if (f > 1e-8) return f;
     if (f < -1e-8) return f;
     return 0;
 }
 
-// dst += src*a
+// Matrix row operation
+// > dst += src*a
 static void mtx_rowop(Matrix *mtx, Row *dst, Row *src, f64 factor) {
     for (u32 i = 0; i < mtx->point_count; ++i) {
         dst->values[i] += src->values[i] * factor;
@@ -95,7 +139,8 @@ static void mtx_rowop(Matrix *mtx, Row *dst, Row *src, f64 factor) {
     }
 }
 
-// dst *= a
+// Matrix row operation
+// > dst *= a
 static void mtx_rowmul(Matrix *mtx, Row *dst, f64 factor) {
     for (u32 i = 0; i < mtx->point_count; ++i) {
         dst->values[i] *= factor;
@@ -107,6 +152,10 @@ static void mtx_rowmul(Matrix *mtx, Row *dst, f64 factor) {
     }
 }
 
+// Pretty print the matrix
+// 0 -> whitespace
+// 1 -> 1
+// x -> 'x'
 static void mtx_print(Matrix *mtx) {
     printf("=======================\n");
     for (u32 i = 0; i < mtx->row_count; ++i) {
@@ -131,6 +180,8 @@ static void mtx_print(Matrix *mtx) {
     }
 }
 
+// Find a row in this matrix that contains a non-zero value at the current col
+// consider only rows starting from 'row_start'
 static Row *mtx_find_row_with_nonzero(Matrix *mtx, u32 row_start, u32 col) {
     for (u32 i = row_start; i < mtx->row_count; ++i) {
         Row *row = mtx->rows + i;
@@ -140,34 +191,51 @@ static Row *mtx_find_row_with_nonzero(Matrix *mtx, u32 row_start, u32 col) {
 }
 
 static void mtx_solve(Matrix *mtx) {
-    // find row that has a 1 at col 0
+    // Iterate over all columns in turn.
+    //  1. Scale one row so it contains a '1' at this column.
+    //  2. Add a scaled version to all other rows so they contain a '0' at this column.
+    //  3. Continue to the next column
     u32 row_ix = 0;
     for (u32 col_ix = 0; col_ix < mtx->point_count; ++col_ix) {
-        // printf("COL=%d ROW=%d\n", col_ix, row_ix);
         if (row_ix >= mtx->row_count) break;
-
         Row *row = mtx->rows + row_ix;
 
         // Make sure this col is nonzero
+        // We can just add another row to make it nonzero
         if (row->values[col_ix] == 0) {
             Row *row2 = mtx_find_row_with_nonzero(mtx, row_ix + 1, col_ix);
+
+            // If there is no row with a non-zero value in this column
+            // then there is no way to solve this point, so we skip it
             if (!row2) continue;
+
+            // Just add it to our row, so it becomes non-zero
             mtx_rowop(mtx, row, row2, 1);
         }
-        // mtx_print(mtx);
-        mtx_rowmul(mtx, row, 1.0 / row->values[col_ix]);
-        // mtx_print(mtx);
 
-        // Make rest below zero at col
+        // Step 1: Scale the row so it starts with a '1'
+        mtx_rowmul(mtx, row, 1.0 / row->values[col_ix]);
+
+        // Step 2: Add it to the other rows so that they become '0' here
         for (u32 j = 0; j < mtx->row_count; ++j) {
-            if (j == row_ix) continue;
+            if (j == row_ix) continue; // (don't clear our own row)
+
+            // our row is 1
             Row *row2 = mtx->rows + j;
+
+            // Check if already zero
             if (!row2->values[col_ix]) continue;
+
+            // r1:  A ... = ...
+            // r2: xA ... = ...
+            //
+            // Apply: r2 - r1*x
+            // r2: 0A ... = ...
             mtx_rowop(mtx, row2, row, -row2->values[col_ix]);
         }
 
+        // Continue to the next row
         row_ix++;
-        // mtx_print(mtx);
     }
 }
 
