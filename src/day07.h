@@ -122,7 +122,11 @@ static void mtx_print(Matrix *mtx) {
         }
         printf("| ");
         for (u32 j = 0; j < mtx->point_count; ++j) {
-            printf("%2.0f ", row->values[j]);
+            if(row->values[j] == 0)
+                printf(" ");
+            else if(row->values[j] == 1)
+                printf("1");
+            else  printf("x");
         }
         printf("\n");
     }
@@ -213,9 +217,9 @@ static void day07_part1(char *path) {
         parse_whitespace(&p);
     }
 
-    // mtx_print(&mtx);
+    mtx_print(&mtx);
     mtx_solve(&mtx);
-    // mtx_print(&mtx);
+    mtx_print(&mtx);
 
     Point *pt = mtx_get_point(&mtx, str_from("X"));
     for(u32 i = 0; i < mtx.row_count; ++i) {
