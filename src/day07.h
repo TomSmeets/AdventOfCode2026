@@ -4,10 +4,12 @@
 
 typedef struct {
     String name;
-
-    bool has_coords;
-    i64 x;
-    i64 y;
+    bool fixed;
+    u32 n;
+    f64 x;
+    f64 y;
+    f64 dx;
+    f64 dy;
 } Point;
 
 typedef struct {
@@ -54,18 +56,14 @@ static Point *point_get(Points *pts, String name) {
     assert(pts->point_count < array_count(pts->point));
     pts->point[pts->point_count++] = (Point){
         .name = name,
-        .x = rand_next(&rng) % 1024,
-        .y = rand_next(&rng) % 1024,
+        .x = rand_f32(&rng, 0, 1024),
+        .y = rand_f32(&rng, 0, 1024),
     };
     return pts->point + pts->point_count - 1;
 }
 
 static void print_point(Point *p) {
-    if (p->has_coords) {
-        printf("%.*s is at %ld,%ld\n", p->name.len, p->name.data, p->x, p->y);
-    } else {
-        printf("%.*s is at ?,?\n", p->name.len, p->name.data);
-    }
+    printf("%.*s is at %.1f,%.1f\n", p->name.len, p->name.data, p->x, p->y);
 }
 static void print_instr(Instr *instr, int ix) {
     if (instr->type == INSTR_AT) {
@@ -129,10 +127,29 @@ static void day07_part1(char *path) {
     Points pts = {};
 
     Point *x = point_get(&pts, str_from("X"));
-    x->has_coords = 1;
 
     for (;;) {
-        bool done = 1;
+        f64 energy = 0;
+        for (u32 i = 0; i < pts.point_count; ++i) {
+            Point *p = pts.point + i;
+            if(!p->n) continue;
+
+            f64 len2 = p->dx * p->dx + p->dy * p->dy;
+            energy += len2;
+            f64 len = sqrt(len2);
+            if (len <= 0) len = 1;
+            if (len < 100) len = 1;
+            p->x += 0.001 * p->dx / p->n;
+            p->y += 0.001 * p->dy / p->n;
+            p->n = 0;
+            p->dx = 0;
+            p->dy = 0;
+        }
+
+        Point *p = point_get(&pts, str_from("SHOVEL"));
+        printf("E: %f S=%.0f,%.0f\n", sqrt(energy), p->x, p->y);
+
+        // bool done = 1;
         for (u32 i = 0; i < prg.instr_count; ++i) {
             Instr *instr = prg.instr + i;
             if (instr->type == INSTR_None) continue;
@@ -140,85 +157,75 @@ static void day07_part1(char *path) {
 
             if (instr->type == INSTR_AT) {
                 Point *p = point_get(&pts, instr->name);
-                assert(!p->has_coords);
-                p->has_coords = 1;
-                p->x = instr->x;
-                p->y = instr->y;
-                print_instr(instr, i);
-                print_point(p);
-                instr->type = INSTR_None;
-                done = 0;
+                p->n++;
+                p->dx += (instr->x - p->x);
+                p->dy += (instr->y - p->y);
             } else if (instr->type == INSTR_BETWEEN) {
                 Point *pa = point_get(&pts, instr->a);
-                Point *pb = point_get(&pts, instr->b);
-                Point *p = point_get(&pts, instr->name);
+                Point *pb = point_get(&pts, instr->name);
+                Point *pc = point_get(&pts, instr->b);
 
-                // A -- P -- B
-                if (pa->has_coords && pb->has_coords) {
-                    // A -- . -- B
-                    p->has_coords = 1;
-                    p->x = (pa->x + pb->x) / 2;
-                    p->y = (pa->y + pb->y) / 2;
-                    print_instr(instr, i);
-                    print_point(p);
-                    instr->type = INSTR_None;
-                    done = 0;
-                } else if (pa->has_coords && p->has_coords) {
-                    // A -- P -- ?
-                    pb->has_coords = 1;
-                    pb->x = pa->x + (p->x - pa->x) * 2;
-                    pb->y = pa->y + (p->y - pa->y) * 2;
-                    print_instr(instr, i);
-                    print_point(pb);
-                    instr->type = INSTR_None;
-                    done = 0;
-                } else if (pb->has_coords && p->has_coords) {
-                    // ? -- P -- B
-                    pa->has_coords = 1;
-                    pa->x = pb->x + (p->x - pb->x) * 2;
-                    pa->y = pb->y + (p->y - pb->y) * 2;
-                    print_instr(instr, i);
-                    print_point(pa);
-                    instr->type = INSTR_None;
-                    done = 0;
-                }
+                i64 xa = pa->x;
+                i64 ya = pa->y;
+                i64 xb = pb->x;
+                i64 yb = pb->y;
+                i64 xc = pc->x;
+                i64 yc = pc->y;
+
+                // A -- B -- C
+                i64 new_xb = (xa + xc) / 2;
+                i64 new_yb = (ya + yc) / 2;
+                   
+                i64 new_xa = xb + (xb - xc) * 2;
+                i64 new_ya = yb + (yb - yc) * 2;
+
+                i64 new_xc = xb + (xb - xa) * 2;
+                i64 new_yc = yb + (yb - ya) * 2;
+
+                pa->n++;
+                pb->n++;
+                pc->n++;
+                pa->dx += (new_xa - pa->x) * 0.3;
+                pa->dy += (new_ya - pa->y) * 0.3;
+                pb->dx += (new_xb - pb->x) * 0.3;
+                pb->dy += (new_yb - pb->y) * 0.3;
+                pc->dx += (new_xc - pc->x) * 0.3;
+                pc->dy += (new_yc - pc->y) * 0.3;
             } else if (instr->type == INSTR_REL) {
-                Point *pa = point_get(&pts, instr->a);
-                Point *p = point_get(&pts, instr->name);
+                Point *pa = point_get(&pts, instr->name);
+                Point *pb = point_get(&pts, instr->a);
+                i64 xa = pa->x;
+                i64 ya = pa->y;
+                i64 xb = pb->x;
+                i64 yb = pb->y;
 
-                if (pa->has_coords) {
-                    p->has_coords = 1;
-                    p->x = pa->x + instr->x;
-                    p->y = pa->y + instr->y;
-                    print_instr(instr, i);
-                    print_point(p);
-                    instr->type = INSTR_None;
-                    done = 0;
-                } else if (p->has_coords) {
-                    pa->has_coords = 1;
-                    pa->x = p->x - instr->x;
-                    pa->y = p->y - instr->y;
-                    print_instr(instr, i);
-                    print_point(pa);
-                    instr->type = INSTR_None;
-                    done = 0;
-                }
+                i64 new_xa = xb - instr->x;
+                i64 new_ya = yb - instr->y;
+                i64 new_xb = xa + instr->x;
+                i64 new_yb = ya + instr->y;
+                   
+                pa->n++;
+                pb->n++;
+                pa->dx += new_xa - pa->x;
+                pa->dy += new_ya - pa->y;
+                pb->dx += new_xb - pb->x;
+                pb->dy += new_yb - pb->y;
             }
         }
 
-        Point *p = point_get(&pts, str_from("SHOVEL"));
+        // print_point(p);
 
-        if (done) {
-            printf("==== DONE ====\n");
+        // if (0) {
+        //     printf("==== DONE ====\n");
 
-            for (u32 i = 0; i < pts.point_count; ++i) {
-                Point *p = pts.point + i;
-                if(p->has_coords) printf("%.*s,%ld,%ld\n", p->name.len, p->name.data, p->x, p->y);
-            }
-            // print_point(x);
-            print_point(p);
-            break;
-        }
+        //     for (u32 i = 0; i < pts.point_count; ++i) {
+        //         Point *p = pts.point + i;
+        //         // if(p->has_coords) printf("%.*s,%ld,%ld\n", p->name.len, p->name.data, p->x, p->y);
+        //     }
+        //     // print_point(x);
+        //     print_point(p);
+        //     break;
+        // }
     }
 }
 
