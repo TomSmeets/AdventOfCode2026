@@ -248,6 +248,5 @@ static void day07_part1(char *path) {
 }
 
 static void day07(void) {
-    // day07_part1("input/day07_example.txt");
     day07_part1("input/day07.txt");
 }
