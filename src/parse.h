@@ -57,6 +57,30 @@ static u32 parse_num(Parse *p) {
     return num;
 }
 
+static u64 parse_u64(Parse *p) {
+    u64 num = 0;
+    for (;;) {
+        u8 c = parse_peek(p);
+        if (!(c >= '0' && c <= '9')) break;
+        num = num * 10 + c - '0';
+        parse_next(p);
+    }
+    return num;
+}
+
+static i64 parse_i64(Parse *p) {
+    u8 c = parse_peek(p);
+    if(c == '+') {
+        parse_next(p);
+        return (i64)parse_u64(p);
+    } else if (c == '-') {
+        parse_next(p);
+        return -(i64)parse_u64(p);
+    } else {
+        return (i64)parse_u64(p);
+    }
+}
+
 static void parse_whitespace(Parse *p) {
     for (;;) {
         u8 c = parse_peek(p);
@@ -86,4 +110,38 @@ static String parse_line(Parse *p) {
         .cap = end - start,
         .data = start,
     };
+}
+
+static String parse_word(Parse *p) {
+    char *start = p->data;
+    char *end = 0;
+    for (;;) {
+        u8 c = parse_peek(p);
+        end = p->data;
+        parse_next(p);
+        if (c == '\n') break;
+        if (c == ' ') break;
+        if (c == 0) break;
+    }
+    return (String){
+        .len = end - start,
+        .cap = end - start,
+        .data = start,
+    };
+}
+
+static bool str_eq(String s, String s2) {
+    if(s.len != s2.len) return false;
+    for(u32 i = 0; i < s.len; ++i) {
+        if(s.data[i] != s2.data[i]) return false;
+    }
+    return true;
+}
+
+static String str_from(char *data) {
+    return (String){.len = strlen(data), .data = data};
+}
+
+static bool str_eq2(String s, char *cmp) {
+    return str_eq(s, (String){.len = strlen(cmp), .data = cmp});
 }

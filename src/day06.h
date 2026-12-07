@@ -4,7 +4,6 @@
 // 3. Last item is the center
 
 #include "parse.h"
-#define array_count(x) (sizeof(x) / sizeof((x)[0]))
 
 typedef struct Node Node;
 struct Node {
