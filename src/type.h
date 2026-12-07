@@ -3,10 +3,10 @@
 #pragma once
 
 // Shorthands for unsigned types
-typedef unsigned long  ulong;
-typedef unsigned int   uint;
+typedef unsigned long ulong;
+typedef unsigned int uint;
 typedef unsigned short ushort;
-typedef unsigned char  uchar;
+typedef unsigned char uchar;
 
 // Fixed size types
 typedef __UINT8_TYPE__ u8;

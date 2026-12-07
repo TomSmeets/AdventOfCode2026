@@ -70,7 +70,7 @@ static u64 parse_u64(Parse *p) {
 
 static i64 parse_i64(Parse *p) {
     u8 c = parse_peek(p);
-    if(c == '+') {
+    if (c == '+') {
         parse_next(p);
         return (i64)parse_u64(p);
     } else if (c == '-') {
@@ -131,9 +131,9 @@ static String parse_word(Parse *p) {
 }
 
 static bool str_eq(String s, String s2) {
-    if(s.len != s2.len) return false;
-    for(u32 i = 0; i < s.len; ++i) {
-        if(s.data[i] != s2.data[i]) return false;
+    if (s.len != s2.len) return false;
+    for (u32 i = 0; i < s.len; ++i) {
+        if (s.data[i] != s2.data[i]) return false;
     }
     return true;
 }

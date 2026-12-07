@@ -2,7 +2,7 @@
 #include "parse.h"
 #include "rand.h"
 
-#define MAX_RULES  1024
+#define MAX_RULES 1024
 #define MAX_POINTS 1024
 typedef struct {
     u32 index;
@@ -10,7 +10,7 @@ typedef struct {
 } Point;
 
 typedef struct {
-    // A B ... 
+    // A B ...
     f64 values[MAX_POINTS];
 
     // X Y
@@ -28,10 +28,10 @@ typedef struct {
     Point points[MAX_POINTS];
 } Matrix;
 
-static Point* mtx_get_point(Matrix *mtx, String name) {
-    for(u32 i = 0; i < mtx->point_count; ++i) {
+static Point *mtx_get_point(Matrix *mtx, String name) {
+    for (u32 i = 0; i < mtx->point_count; ++i) {
         Point *point = mtx->points + i;
-        if(str_eq(point->name, name)) return point;
+        if (str_eq(point->name, name)) return point;
     }
 
     assert(mtx->point_count < array_count(mtx->points));
@@ -78,8 +78,8 @@ static void mtx_add_rel(Matrix *mtx, String name, f64 dx, f64 dy, String from) {
 }
 
 static f64 flt_simplify(f64 f) {
-    if(f >  1e-8) return f;
-    if(f < -1e-8) return f;
+    if (f > 1e-8) return f;
+    if (f < -1e-8) return f;
     return 0;
 }
 
@@ -95,7 +95,6 @@ static void mtx_rowop(Matrix *mtx, Row *dst, Row *src, f64 factor) {
     }
 }
 
-
 // dst *= a
 static void mtx_rowmul(Matrix *mtx, Row *dst, f64 factor) {
     for (u32 i = 0; i < mtx->point_count; ++i) {
@@ -108,10 +107,9 @@ static void mtx_rowmul(Matrix *mtx, Row *dst, f64 factor) {
     }
 }
 
-
 static void mtx_print(Matrix *mtx) {
     printf("=======================\n");
-    for(u32 i = 0; i < mtx->row_count; ++i) {
+    for (u32 i = 0; i < mtx->row_count; ++i) {
         Row *row = mtx->rows + i;
 
         String name = i < mtx->point_count ? mtx->points[i].name : str_from("");
@@ -122,11 +120,12 @@ static void mtx_print(Matrix *mtx) {
         }
         printf("| ");
         for (u32 j = 0; j < mtx->point_count; ++j) {
-            if(row->values[j] == 0)
+            if (row->values[j] == 0)
                 printf(" ");
-            else if(row->values[j] == 1)
+            else if (row->values[j] == 1)
                 printf("1");
-            else  printf("x");
+            else
+                printf("x");
         }
         printf("\n");
     }
@@ -145,14 +144,14 @@ static void mtx_solve(Matrix *mtx) {
     u32 row_ix = 0;
     for (u32 col_ix = 0; col_ix < mtx->point_count; ++col_ix) {
         // printf("COL=%d ROW=%d\n", col_ix, row_ix);
-        if(row_ix >= mtx->row_count) break;
+        if (row_ix >= mtx->row_count) break;
 
         Row *row = mtx->rows + row_ix;
 
         // Make sure this col is nonzero
         if (row->values[col_ix] == 0) {
-            Row *row2 = mtx_find_row_with_nonzero(mtx, row_ix+1, col_ix);
-            if(!row2) continue;
+            Row *row2 = mtx_find_row_with_nonzero(mtx, row_ix + 1, col_ix);
+            if (!row2) continue;
             mtx_rowop(mtx, row, row2, 1);
         }
         // mtx_print(mtx);
@@ -161,7 +160,7 @@ static void mtx_solve(Matrix *mtx) {
 
         // Make rest below zero at col
         for (u32 j = 0; j < mtx->row_count; ++j) {
-            if(j == row_ix) continue;
+            if (j == row_ix) continue;
             Row *row2 = mtx->rows + j;
             if (!row2->values[col_ix]) continue;
             mtx_rowop(mtx, row2, row, -row2->values[col_ix]);
@@ -173,8 +172,6 @@ static void mtx_solve(Matrix *mtx) {
 }
 
 static Matrix mtx;
-
-
 
 static void day07_part1(char *path) {
     char *file = fs_readfile(path);
@@ -222,9 +219,9 @@ static void day07_part1(char *path) {
     mtx_print(&mtx);
 
     Point *pt = mtx_get_point(&mtx, str_from("X"));
-    for(u32 i = 0; i < mtx.row_count; ++i) {
+    for (u32 i = 0; i < mtx.row_count; ++i) {
         Row *row = mtx.rows + i;
-        if(row->values[pt->index] != 0) {
+        if (row->values[pt->index] != 0) {
             printf("P: %f, %f\n", row->pos[0], row->pos[1]);
         }
     }
