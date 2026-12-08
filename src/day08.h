@@ -1,20 +1,20 @@
-#pragma  once
-#include "type.h"
+#pragma once
 #include "assert.h"
 #include "parse.h"
+#include "type.h"
 #include <stdio.h>
 
 typedef struct {
     u32 len;
-    char data[1024*16];
+    char data[1024 * 16];
 } Code;
 
-static void code_add_char(Code *code, char data){
+static void code_add_char(Code *code, char data) {
     assert(code->len < array_count(code->data));
     code->data[code->len++] = data;
 }
 
-static void code_add_str(Code *code, char *data){
+static void code_add_str(Code *code, char *data) {
     while (*data) code_add_char(code, *data++);
 }
 
@@ -23,10 +23,10 @@ static void code_print(Code *code) {
 }
 
 static void code_extend(Code *code, u32 len) {
-    for(u32 i = 0;;++i) {
-        if(code->len >= len) break;
-        for(u32 j = 0; j < i+1; ++j) {
-            code_add_char(code, code->data[i*2 - j]);
+    for (u32 i = 0;; ++i) {
+        if (code->len >= len) break;
+        for (u32 j = 0; j < i + 1; ++j) {
+            code_add_char(code, code->data[i * 2 - j]);
         }
     }
 }
@@ -64,7 +64,7 @@ static void code_check(int part, char *input, u64 start, u64 len, char *check) {
 
     char result[1024];
     assert(len < array_count(result));
-    for(u64 i = 0; i < len; ++i) {
+    for (u64 i = 0; i < len; ++i) {
         char c = code_read(&code, i + start - 1);
         result[i] = c;
     }
