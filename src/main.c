@@ -5,14 +5,16 @@
 #include "day05.h"
 #include "day06.h"
 #include "day07.h"
+#include "day08.h"
 
 int main(int argc, char **argv) {
-    day01();
-    day02();
-    day03();
-    day04();
-    day05();
-    day06();
-    day07();
+    // day01();
+    // day02();
+    // day03();
+    // day04();
+    // day05();
+    // day06();
+    // day07();
+    day08();
     if (error) printf("ERROR: %s\n", error);
 }
