@@ -1,3 +1,6 @@
+// Copyright (c) 2026 - Tom Smeets <tom@tsmeets.nl>
+// day04.h - Advent Of Code day 4
+#pragma once
 #include "error.h"
 #include "parse.h"
 #include "type.h"

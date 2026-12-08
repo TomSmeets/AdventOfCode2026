@@ -1,3 +1,5 @@
+// Copyright (c) 2026 - Tom Smeets <tom@tsmeets.nl>
+// day07.h - Advent Of Code day 7
 #pragma once
 #include "parse.h"
 #include "rand.h"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 - Tom Smeets <tom@tsmeets.nl>
+// day08.h - Advent Of Code day 8
 #pragma once
 #include "assert.h"
 #include "parse.h"

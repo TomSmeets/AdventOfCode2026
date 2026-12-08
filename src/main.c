@@ -1,3 +1,5 @@
+// Copyright (c) 2026 - Tom Smeets <tom@tsmeets.nl>
+// type.h - Basic constant size type definitions
 #include "day01.h"
 #include "day02.h"
 #include "day03.h"

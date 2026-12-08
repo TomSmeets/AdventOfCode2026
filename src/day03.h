@@ -1,3 +1,5 @@
+// Copyright (c) 2026 - Tom Smeets <tom@tsmeets.nl>
+// day03.h - Advent Of Code day 3
 #pragma once
 #include "parse.h"
 #include "type.h"

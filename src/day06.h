@@ -1,3 +1,5 @@
+// Copyright (c) 2026 - Tom Smeets <tom@tsmeets.nl>
+// day06.h - Advent Of Code day 6
 #pragma once
 // 1. make graph
 // 2. keep "Melting" items with least connections

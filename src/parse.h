@@ -1,3 +1,5 @@
+// Copyright (c) 2026 - Tom Smeets <tom@tsmeets.nl>
+// parse.h - Parsing helpers
 #pragma once
 #include "type.h"
 #include <assert.h>
